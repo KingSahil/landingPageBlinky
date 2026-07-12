@@ -1,435 +1,978 @@
 <!DOCTYPE html>
-<html class="dark" lang="en">
+<html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-  <title>Blinky — Offline-First AI Desktop Tutor & Automation Agent</title>
-  <meta name="description" content="Blinky is an intelligent local desktop tutor that reads your screen, explains applications visually, and executes actions autonomously." />
-  
-  <!-- Tailwind & Fonts -->
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  
-  <!-- Lucide Icons & GSAP Scripts -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
-  
-  <script id="tailwind-config">
-    tailwind.config = {
-        darkMode: "class",
-        theme: {
-            extend: {
-                "colors": {
-                    "surface-container-high": "#161B26",
-                    "background": "#07070a",
-                    "surface": "#0f172a",
-                    "on-background": "#e2e8f0",
-                    "primary": "#ff4d00",
-                    "secondary": "#ff8a00"
-                },
-                "borderRadius": {
-                    "DEFAULT": "0.375rem",
-                    "lg": "0.5rem",
-                    "xl": "0.75rem",
-                    "2xl": "1rem",
-                    "full": "9999px"
-                }
-            }
-        }
-    }
-  </script>
-  
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blinky — See what your computer sees</title>
+  <meta name="description" content="Blinky turns any app into a live, private map you can ask, navigate, and automate. 100% local. No cloud. No sign-up." />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="font-jakarta text-slate-300 antialiased overflow-x-hidden selection:bg-[#ff4d00]/30 selection:text-white">
+<body>
 
-  <!-- Interactive Sparkles Canvas -->
-  <canvas id="fire-canvas"></canvas>
+<!-- ═══════════════════════════════════════════════════════════
+     NAVBAR
+═══════════════════════════════════════════════════════════ -->
+<nav id="navbar" role="navigation" aria-label="Main navigation">
+  <div class="nav-inner">
+    <a href="#" class="nav-brand" aria-label="Blinky home">
+      <span class="brand-dot" aria-hidden="true"></span>
+      BLINKY
+    </a>
+    <ul class="nav-links" role="list">
+      <li><a href="#showcase">Showcase</a></li>
+      <li><a href="#how-it-works">How It Works</a></li>
+      <li><a href="#capabilities">Capabilities</a></li>
+      <li><a href="#downloads">Downloads</a></li>
+      <li><a href="#quickstart">Quickstart</a></li>
+    </ul>
+    <a href="https://github.com/kingsahil/blinky" class="nav-star-btn" target="_blank" rel="noopener noreferrer">
+      <span class="nav-star-icon" aria-hidden="true">☆</span> Star on GitHub
+    </a>
+    <button class="nav-hamburger" id="nav-hamburger" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="nav-mobile-menu" id="nav-mobile-menu" aria-hidden="true">
+    <a href="#showcase">Showcase</a>
+    <a href="#how-it-works">How It Works</a>
+    <a href="#capabilities">Capabilities</a>
+    <a href="#downloads">Downloads</a>
+    <a href="#quickstart">Quickstart</a>
+    <a href="https://github.com/kingsahil/blinky" class="mobile-github-link" target="_blank" rel="noopener">☆ Star on GitHub</a>
+  </div>
+</nav>
 
-  <!-- Navigation Bar -->
-  <nav class="bg-[#07070a]/70 backdrop-blur-xl border-b border-white/5 top-0 sticky z-50 transition-all duration-300">
-    <div class="flex justify-between items-center w-full px-6 py-4 max-w-[1440px] mx-auto">
-      <div class="flex items-center gap-12">
-        <a class="font-space text-2xl font-bold tracking-tight text-white flex items-center gap-2" href="#">
-          <div class="w-3 h-3 rounded-full bg-[#ff4d00] animate-pulse"></div>
-          BLINKY
-        </a>
-        <div class="hidden md:flex gap-8 items-center font-space text-sm">
-          <a class="text-slate-400 font-medium hover:text-white transition-colors duration-200" href="#showcase">Showcase</a>
-          <a class="text-slate-400 font-medium hover:text-white transition-colors duration-200" href="#how-it-works">How It Works</a>
-          <a class="text-slate-400 font-medium hover:text-white transition-colors duration-200" href="#capabilities">Capabilities</a>
-          <a class="text-slate-400 font-medium hover:text-white transition-colors duration-200" href="#downloads">Downloads</a>
-          <a class="text-slate-400 font-medium hover:text-white transition-colors duration-200" href="#quickstart">Quickstart</a>
-        </div>
+<main>
+
+<!-- ═══════════════════════════════════════════════════════════
+     HERO
+═══════════════════════════════════════════════════════════ -->
+<section id="showcase" aria-labelledby="hero-heading">
+  <div class="hero-grid">
+
+    <!-- Left: Copy -->
+    <div class="hero-left reveal">
+      <div class="pill-badge">
+        <span class="pill-dot" aria-hidden="true"></span>
+        Offline-First AI Assistant
       </div>
-      <a class="hidden md:inline-flex items-center gap-2 px-5 py-2.5 btn-premium-secondary rounded-xl font-space text-sm" href="https://github.com/kingsahil/blinky" target="_blank">
-        <i data-lucide="star" class="w-4 h-4 text-[#ff4d00]"></i>
-        Star on GitHub
-      </a>
-      <button class="md:hidden text-white">
-        <i data-lucide="menu" class="w-6 h-6"></i>
-      </button>
-    </div>
-  </nav>
-
-  <main>
-    <!-- Hero Section -->
-    <section class="relative min-h-[90vh] flex flex-col justify-center items-center px-6 text-center max-w-[1440px] mx-auto py-24">
-      <!-- Subtle background grid -->
-      <div class="absolute inset-0 z-[-1] opacity-5" style="background-image: linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 50px 50px;"></div>
-      
-      <div class="hero-fade-in inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/5 bg-white/5 mb-8 glow-orange">
-        <div class="w-2 h-2 rounded-full bg-[#ff4d00]"></div>
-        <span class="font-mono-code text-primary uppercase tracking-widest text-[11px]">Offline-First AI Assistant</span>
-      </div>
-      
-      <h1 class="hero-fade-in font-space text-5xl md:text-8xl font-bold text-white mb-8 tracking-tighter leading-[0.9] uppercase max-w-5xl">
-        BLINKY
+      <h1 id="hero-heading" class="hero-headline">
+        See what your<br>computer sees.
       </h1>
-      
-      <p class="hero-fade-in font-outfit text-lg md:text-xl text-slate-400 max-w-3xl mb-12 leading-relaxed">
-        Your ultimate local AI companion. Blinky translates application windows into interactive maps, guides users, and automates tasks locally with total privacy.
+      <p class="hero-sub">
+        Blinky turns any app into a live, private map you can ask,
+        navigate, and automate.
       </p>
-      
-      <div class="hero-fade-in flex flex-col sm:flex-row gap-4 w-full sm:w-auto font-space">
-        <a href="#showcase" class="btn-premium-primary px-8 py-4 rounded-xl text-sm tracking-wide uppercase flex items-center justify-center gap-2">
-          See Blinky in Action
-          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      <div class="hero-cta">
+        <a href="#showcase" class="btn btn-primary">
+          <span class="btn-icon-play" aria-hidden="true"></span>
+          Watch the Demo
         </a>
-        <a href="https://github.com/kingsahil/blinky" target="_blank" class="btn-premium-secondary px-8 py-4 rounded-xl text-sm tracking-wide uppercase flex items-center justify-center gap-2">
-          <i data-lucide="terminal" class="w-4 h-4"></i>
-          Explore GitHub
+        <a href="https://github.com/kingsahil/blinky" class="btn btn-outline" target="_blank" rel="noopener">
+          <span class="btn-icon-gh" aria-hidden="true"></span>
+          View on GitHub
         </a>
-      </div>
-    </section>
-
-    <!-- Interactive App Showcase Section -->
-    <section class="py-32 px-6 max-w-[1440px] mx-auto border-t border-white/5" id="showcase">
-      <div class="scroll-anim-header text-center mb-20">
-        <span class="font-mono-code text-[#ff4d00] uppercase tracking-widest text-xs">Interactive Gallery</span>
-        <h2 class="font-space text-3xl md:text-5xl font-bold text-white mt-3 uppercase">Blinky in Action</h2>
-        <p class="font-outfit text-slate-400 max-w-2xl mx-auto mt-4 leading-relaxed">
-          Select a workspace context below to see how Blinky visualizes, reads, and automates your native system.
-        </p>
-      </div>
-      
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <!-- Showcase Navigation Menu -->
-        <div class="scroll-anim-left lg:col-span-5 flex flex-col gap-3 w-full font-space">
-          <button onclick="switchTab(0)" class="showcase-tab-btn active text-left p-5 rounded-2xl border border-white/5 bg-[#0f172a]/20 hover:border-[#ff4d00]/30 transition-all flex items-start gap-4">
-            <div class="p-2 rounded-lg bg-white/5 text-[#ff4d00] mt-0.5">
-              <i data-lucide="message-square" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <h4 class="font-bold text-white text-base">Meeting Summarizer</h4>
-              <p class="text-xs text-slate-400 mt-1 font-outfit">Summarize chat workspaces in real-time.</p>
-            </div>
-          </button>
-          
-          <button onclick="switchTab(1)" class="showcase-tab-btn text-left p-5 rounded-2xl border border-white/5 bg-[#0f172a]/20 hover:border-[#ff4d00]/30 transition-all flex items-start gap-4">
-            <div class="p-2 rounded-lg bg-white/5 text-[#ff4d00] mt-0.5">
-              <i data-lucide="navigation" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <h4 class="font-bold text-white text-base">OS Action Guide</h4>
-              <p class="text-xs text-slate-400 mt-1 font-outfit">Interactive on-screen tutoring guide.</p>
-            </div>
-          </button>
-          
-          <button onclick="switchTab(2)" class="showcase-tab-btn text-left p-5 rounded-2xl border border-white/5 bg-[#0f172a]/20 hover:border-[#ff4d00]/30 transition-all flex items-start gap-4">
-            <div class="p-2 rounded-lg bg-white/5 text-[#ff4d00] mt-0.5">
-              <i data-lucide="file-search" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <h4 class="font-bold text-white text-base">Smart Web Extraction</h4>
-              <p class="text-xs text-slate-400 mt-1 font-outfit">Extract key info from web & videos.</p>
-            </div>
-          </button>
-          
-          <button onclick="switchTab(3)" class="showcase-tab-btn text-left p-5 rounded-2xl border border-white/5 bg-[#0f172a]/20 hover:border-[#ff4d00]/30 transition-all flex items-start gap-4">
-            <div class="p-2 rounded-lg bg-white/5 text-[#ff4d00] mt-0.5">
-              <i data-lucide="play" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <h4 class="font-bold text-white text-base">Media Controller</h4>
-              <p class="text-xs text-slate-400 mt-1 font-outfit">Automate active media player actions.</p>
-            </div>
-          </button>
-          
-          <button onclick="switchTab(4)" class="showcase-tab-btn text-left p-5 rounded-2xl border border-white/5 bg-[#0f172a]/20 hover:border-[#ff4d00]/30 transition-all flex items-start gap-4">
-            <div class="p-2 rounded-lg bg-white/5 text-[#ff4d00] mt-0.5">
-              <i data-lucide="eye" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <h4 class="font-bold text-white text-base">Visual Screen Reader</h4>
-              <p class="text-xs text-slate-400 mt-1 font-outfit">Scan layout coordinates and OCR elements.</p>
-            </div>
-          </button>
-        </div>
-        
-        <!-- Showcase Viewport Mockup -->
-        <div class="scroll-anim-right lg:col-span-7 bg-[#161B26] border border-white/10 rounded-2xl p-4 glow-orange flex flex-col">
-          <div class="px-4 py-2 border-b border-white/5 bg-white/5 rounded-t-xl flex items-center gap-2 mb-4 font-space">
-            <div class="w-3 h-3 rounded-full bg-[#ff4d00]"></div>
-            <div class="w-3 h-3 rounded-full bg-[#ff8a00]"></div>
-            <div class="w-3 h-3 rounded-full bg-white/10"></div>
-            <div class="ml-4 font-mono-code text-xs text-slate-400 flex-grow text-center opacity-65 truncate" id="showcase-window-title">Blinky Chat Summarizer - WhatsApp Integration</div>
-          </div>
-          <div class="relative overflow-hidden rounded-lg aspect-[1.6] bg-black">
-            <img id="showcase-img" src="img/Screenshot 2026-07-11 190339.png" class="w-full h-full object-cover transition-opacity duration-300" alt="Blinky Showcase">
-          </div>
-          <p id="showcase-desc" class="font-outfit text-sm text-slate-400 mt-5 text-center px-4 leading-relaxed">
-            Scans active workspace chats (like WhatsApp or Slack) to generate real-time meeting updates, decisions, and action item task lists directly over your screen.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- How It Works Section -->
-    <section class="py-32 px-6 max-w-[1440px] mx-auto border-t border-white/5" id="how-it-works">
-      <div class="scroll-anim-header text-center mb-20 font-space">
-        <span class="font-mono-code text-[#ff4d00] uppercase tracking-widest text-xs">Work Process</span>
-        <h2 class="text-3xl md:text-5xl font-bold text-white mt-3 uppercase">How It Works</h2>
-        <p class="font-outfit text-slate-400 max-w-2xl mx-auto mt-4 leading-relaxed">
-          Blinky bridges screen pixels with local model intelligence right on your desktop.
-        </p>
-      </div>
-      
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <!-- Step 1 -->
-        <div class="scroll-anim-item bg-[#161B26] border border-white/10 rounded-2xl p-6 relative overflow-hidden group glass-panel-hover glow-orange">
-          <div class="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-            <span class="font-space text-9xl text-[#ff4d00] font-bold">01</span>
-          </div>
-          <div class="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center mb-8 text-[#ff4d00] glow-orange">
-            <i data-lucide="scan-face" class="w-6 h-6"></i>
-          </div>
-          <h3 class="font-space text-xl text-white mb-4 uppercase font-semibold">Desktop Overlays</h3>
-          <p class="font-outfit text-slate-400 text-sm leading-relaxed">
-            Scanning active screens using DXCAM capture, injecting visual tags for semantic understanding without disrupting the user flow.
-          </p>
-        </div>
-        
-        <!-- Step 2 -->
-        <div class="scroll-anim-item bg-[#161B26] border border-white/10 rounded-2xl p-6 relative overflow-hidden group glass-panel-hover glow-orange">
-          <div class="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-            <span class="font-space text-9xl text-[#ff4d00] font-bold">02</span>
-          </div>
-          <div class="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center mb-8 text-[#ff4d00] glow-orange">
-            <i data-lucide="workflow" class="w-6 h-6"></i>
-          </div>
-          <h3 class="font-space text-xl text-white mb-4 uppercase font-semibold">Local Bindings</h3>
-          <p class="font-outfit text-slate-400 text-sm leading-relaxed">
-            Binding Tauri's native layer with a local Python daemon to execute complex OS-level commands and bindings securely.
-          </p>
-        </div>
-        
-        <!-- Step 3 -->
-        <div class="scroll-anim-item bg-[#161B26] border border-white/10 rounded-2xl p-6 relative overflow-hidden group glass-panel-hover glow-orange">
-          <div class="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-            <span class="font-space text-9xl text-[#ff4d00] font-bold">03</span>
-          </div>
-          <div class="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center mb-8 text-[#ff4d00] glow-orange">
-            <i data-lucide="shield-check" class="w-6 h-6"></i>
-          </div>
-          <h3 class="font-space text-xl text-white mb-4 uppercase font-semibold">Local Inference</h3>
-          <p class="font-outfit text-slate-400 text-sm leading-relaxed">
-            Routing queries to local LLMs via Ollama with 100% privacy. No data ever leaves your machine, ensuring absolute security.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Capabilities Section (Bento Grid) -->
-    <section class="py-32 bg-[#161B26]/30 border-y border-white/5" id="capabilities">
-      <div class="px-6 max-w-[1440px] mx-auto">
-        <div class="scroll-anim-header text-center mb-20 font-space">
-          <span class="font-mono-code text-[#ff4d00] uppercase tracking-widest text-xs">Core Assets</span>
-          <h2 class="text-3xl md:text-5xl font-bold text-white mt-3 uppercase">Core Capabilities</h2>
-          <p class="font-outfit text-slate-400 max-w-2xl mx-auto mt-4 leading-relaxed">
-            Engineering modern desktop automation with an offline-first architecture.
-          </p>
-        </div>
-        
-        <!-- Bento Grid Layout -->
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
-          <!-- Card 1: Privacy Guarded (7 cols) -->
-          <div class="scroll-anim-bento md:col-span-7 bg-[#161B26]/50 border border-white/10 rounded-2xl p-8 flex flex-col justify-between glass-panel-hover glow-orange min-h-[300px]">
-            <div class="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-[#ff4d00] glow-orange mb-6">
-              <i data-lucide="shield" class="w-6 h-6"></i>
-            </div>
-            <div>
-              <h4 class="font-space text-2xl text-white mb-3 uppercase font-semibold">Privacy Guarded</h4>
-              <p class="font-outfit text-slate-400 text-sm leading-relaxed">
-                Local processing, no cloud dependencies. Your screen data and active applications remain strictly on your local hardware. Zero telemetry logs are sent out.
-              </p>
-            </div>
-          </div>
-          
-          <!-- Card 2: Ultra-Fast DXCAM (5 cols) -->
-          <div class="scroll-anim-bento md:col-span-5 bg-[#161B26]/50 border border-white/10 rounded-2xl p-8 flex flex-col justify-between glass-panel-hover glow-orange min-h-[300px]">
-            <div class="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-[#ff4d00] glow-orange mb-6">
-              <i data-lucide="zap" class="w-6 h-6"></i>
-            </div>
-            <div>
-              <h4 class="font-space text-2xl text-white mb-3 uppercase font-semibold">Ultra-Fast DXCAM</h4>
-              <p class="font-outfit text-slate-400 text-sm leading-relaxed">
-                Utilizes high-performance DirectX screen capture pipelines to track active application elements in real time with minimal resource load.
-              </p>
-            </div>
-          </div>
-          
-          <!-- Card 3: Autonomous Autopilot (5 cols) -->
-          <div class="scroll-anim-bento md:col-span-5 bg-[#161B26]/50 border border-white/10 rounded-2xl p-8 flex flex-col justify-between glass-panel-hover glow-orange min-h-[300px]">
-            <div class="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-[#ff4d00] glow-orange mb-6">
-              <i data-lucide="cpu" class="w-6 h-6"></i>
-            </div>
-            <div>
-              <h4 class="font-space text-2xl text-white mb-3 uppercase font-semibold">Autonomous Autopilot</h4>
-              <p class="font-outfit text-slate-400 text-sm leading-relaxed">
-                Observe-act loops executing actions safely on active application coordinates with strict safety timeouts and step-limit constraints.
-              </p>
-            </div>
-          </div>
-          
-          <!-- Card 4: Voice Sync (7 cols) -->
-          <div class="scroll-anim-bento md:col-span-7 bg-[#161B26]/50 border border-white/10 rounded-2xl p-8 flex flex-col justify-between glass-panel-hover glow-orange min-h-[300px]">
-            <div class="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-[#ff4d00] glow-orange mb-6">
-              <i data-lucide="mic" class="w-6 h-6"></i>
-            </div>
-            <div>
-              <h4 class="font-space text-2xl text-white mb-3 uppercase font-semibold">Voice Sync</h4>
-              <p class="font-outfit text-slate-400 text-sm leading-relaxed">
-                Local speech processing for hands-free automation. Executes operations based on native microphone input transcriptions instantly using local models.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Download Section -->
-    <section class="py-32 px-6 max-w-[1440px] mx-auto" id="downloads">
-      <div class="scroll-anim-header text-center mb-20 font-space">
-        <span class="font-mono-code text-[#ff4d00] uppercase tracking-widest text-xs">Releases</span>
-        <h2 class="text-3xl md:text-5xl font-bold text-white mt-3 uppercase">Download Blinky</h2>
-        <p class="font-outfit text-slate-400 max-w-2xl mx-auto mt-4 leading-relaxed">
-          Install the desktop agent and the companion mobile remote client to begin.
-        </p>
-      </div>
-      
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto font-space">
-        <!-- Desktop Card -->
-        <div class="scroll-anim-download bg-[#161B26]/40 border border-white/10 rounded-2xl overflow-hidden flex flex-col glass-panel glow-orange">
-          <div class="p-8 md:p-12 flex-grow flex flex-col items-center text-center font-outfit">
-            <div class="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 mb-6">
-              <i data-lucide="monitor" class="w-8 h-8 text-[#ff4d00]"></i>
-            </div>
-            <h3 class="font-space text-2xl text-white mb-2 uppercase font-semibold">Blinky Desktop Agent</h3>
-            <p class="text-sm text-slate-400 mb-8">Optimized for Windows 10/11 x64</p>
-            <ul class="text-sm text-left text-slate-400 space-y-3 w-full max-w-[240px]">
-              <li class="flex items-center gap-3"><i data-lucide="check" class="w-4 h-4 text-[#ff4d00] shrink-0"></i> High-speed DXCAM</li>
-              <li class="flex items-center gap-3"><i data-lucide="check" class="w-4 h-4 text-[#ff4d00] shrink-0"></i> Local LLM Client Wrapper</li>
-            </ul>
-          </div>
-          <div class="p-6 border-t border-white/5 bg-[#161B26]/30">
-            <a href="Blinky-setup.exe" class="w-full btn-premium-primary py-4 rounded-xl text-sm tracking-wide uppercase flex items-center justify-center gap-2" download>
-              <i data-lucide="download" class="w-4 h-4"></i>
-              Download Setup Exe
-            </a>
-          </div>
-        </div>
-        
-        <!-- Mobile Card -->
-        <div class="scroll-anim-download bg-[#161B26]/40 border border-white/10 rounded-2xl overflow-hidden flex flex-col glass-panel glow-orange">
-          <div class="p-8 md:p-12 flex-grow flex flex-col items-center text-center font-outfit">
-            <div class="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 mb-6">
-              <i data-lucide="smartphone" class="w-8 h-8 text-[#ff4d00]"></i>
-            </div>
-            <h3 class="font-space text-2xl text-white mb-2 uppercase font-semibold">Blinky Mobile Remote</h3>
-            <p class="text-sm text-slate-400 mb-8">Standalone APK for Android 11+</p>
-            <ul class="text-sm text-left text-slate-400 space-y-3 w-full max-w-[240px]">
-              <li class="flex items-center gap-3"><i data-lucide="check" class="w-4 h-4 text-[#ff4d00] shrink-0"></i> Voice Command Pairing</li>
-              <li class="flex items-center gap-3"><i data-lucide="check" class="w-4 h-4 text-[#ff4d00] shrink-0"></i> Local Network Auto-sync</li>
-            </ul>
-          </div>
-          <div class="p-6 border-t border-white/5 bg-[#161B26]/30 font-space">
-            <a href="Blinky-remote.apk" class="w-full btn-premium-secondary py-4 rounded-xl text-sm tracking-wide uppercase flex items-center justify-center gap-2" download>
-              <i data-lucide="smartphone" class="w-4 h-4"></i>
-              Download Mobile APK
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Quickstart Section -->
-    <section class="py-32 bg-[#161B26]/30 border-y border-white/5" id="quickstart">
-      <div class="px-6 max-w-3xl mx-auto w-full">
-        <div class="scroll-anim-header text-center mb-12 font-space">
-          <span class="font-mono-code text-[#ff4d00] uppercase tracking-widest text-xs">CLI Setup</span>
-          <h2 class="text-3xl md:text-5xl font-bold text-white mt-3 uppercase">Developer Quickstart</h2>
-        </div>
-        
-        <!-- Terminal Window -->
-        <div class="scroll-anim-terminal rounded-2xl border border-white/10 overflow-hidden shadow-2xl shadow-black/80">
-          <!-- Terminal Header -->
-          <div class="terminal-header px-4 py-3.5 flex items-center gap-2">
-            <div class="w-3 h-3 rounded-full bg-[#ff4d00]"></div>
-            <div class="w-3 h-3 rounded-full bg-[#ff8a00]"></div>
-            <div class="w-3 h-3 rounded-full bg-white/10"></div>
-            <div class="ml-4 font-mono-code text-xs text-slate-400 flex-grow text-center opacity-50">user@blinky-host:~</div>
-          </div>
-          <!-- Terminal Body -->
-          <div class="bg-[#07070a]/90 p-6 font-mono-code text-sm overflow-x-auto leading-relaxed">
-            <div class="mb-4">
-              <span class="text-[#ff4d00] font-bold">❯</span>
-              <span class="text-white ml-2">bun run dev</span>
-            </div>
-            <div class="space-y-2 text-slate-400 text-xs">
-              <div class="flex gap-4">
-                <span class="text-slate-500 w-24 shrink-0">[system]</span>
-                <span>Local daemon listening on port 9001</span>
-              </div>
-              <div class="flex gap-4">
-                <span class="text-slate-500 w-24 shrink-0">[model]</span>
-                <span>Local LLM (Llama 3) initialized via Ollama</span>
-              </div>
-              <div class="flex gap-4">
-                <span class="text-[#ff4d00] w-24 shrink-0">[ready]</span>
-                <span class="text-white font-bold font-space">Blinky is now active and observing.</span>
-              </div>
-            </div>
-            <div class="mt-4 animate-pulse">
-              <span class="text-[#ff4d00] font-bold">❯</span>
-              <span class="inline-block w-2 h-4 bg-slate-400 ml-2 align-middle"></span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Footer -->
-  <footer class="bg-[#07070a] border-t border-white/5 font-space">
-    <div class="flex flex-col md:flex-row justify-between items-center w-full px-6 py-16 max-w-[1440px] mx-auto gap-8">
-      <div class="flex flex-col items-center md:items-start gap-4">
-        <div class="text-2xl font-bold text-white flex items-center gap-2">
-          <div class="w-2.5 h-2.5 rounded-full bg-[#ff4d00]"></div>
-          BLINKY
-        </div>
-        <p class="text-xs text-slate-500 font-outfit">© 2026 BLINKY. All rights reserved. Built for performance and privacy.</p>
-      </div>
-      <div class="flex flex-wrap justify-center gap-6 text-sm text-slate-400">
-        <a class="hover:text-white transition-colors" href="#">Terms</a>
-        <a class="hover:text-white transition-colors" href="#">Privacy</a>
-        <a class="hover:text-white transition-colors" href="#">Documentation</a>
-        <a class="hover:text-white transition-colors" href="https://github.com/kingsahil/blinky">GitHub</a>
       </div>
     </div>
-  </footer>
 
-  <script src="script.js"></script>
+    <!-- Right: CSS GitHub demo illustration -->
+    <div class="hero-right reveal reveal-delay-1" aria-hidden="true" role="presentation">
+      <div class="demo-floating-badges">
+        <span class="demo-badge-obs">
+          <span class="obs-dot"></span>Blinky is observing
+        </span>
+        <span class="demo-badge-local">
+          <span class="local-lock-icon"></span> 100% LOCAL
+        </span>
+      </div>
+
+      <div class="hero-browser-frame">
+        <!-- Browser chrome -->
+        <div class="browser-chrome">
+          <div class="tl-group">
+            <span class="tl tl-red"></span>
+            <span class="tl tl-yellow"></span>
+            <span class="tl tl-gray"></span>
+          </div>
+          <div class="browser-tab-strip">
+            <div class="browser-tab active-tab">
+              <span class="tab-gh-dot" aria-hidden="true"></span>blinky/desktop
+              <span class="tab-close">×</span>
+            </div>
+            <span class="tab-new">+</span>
+          </div>
+        </div>
+        <div class="browser-addr-row">
+          <div class="addr-btns">
+            <span>‹</span><span>›</span><span class="addr-refresh">↻</span>
+          </div>
+          <div class="addr-url">github.com/blinky/desktop</div>
+          <div class="addr-icons"><span>☆</span><span>⊡</span><span>⋮</span></div>
+        </div>
+
+        <!-- GitHub body -->
+        <div class="gh-body">
+          <!-- Repo header breadcrumb + stats -->
+          <div class="gh-repo-hdr">
+            <div class="gh-breadcrumb">
+              <span class="gh-octo">⊙</span>
+              <span class="gh-owner">blinky</span><span class="gh-sep"> / </span><span class="gh-repo-name">desktop</span>
+              <span class="gh-pub">Public</span>
+            </div>
+            <div class="gh-repo-stats">
+              <span class="gh-stat-chip">Watch 23 ▾</span>
+              <span class="gh-stat-chip gh-star-chip">⭐ Star&thinsp;1.2k</span>
+              <span class="gh-stat-chip">⑂ Fork 156</span>
+            </div>
+          </div>
+
+          <!-- Nav tabs with orange targets -->
+          <div class="gh-tabs-row">
+            <div class="gh-tab gh-tab-code">
+              <span>⬜</span> Code
+              <div class="orange-target-wrap target-code">
+                <div class="otarget-box"></div>
+                <div class="otarget-label">TARGET: CODE TAB</div>
+              </div>
+            </div>
+            <div class="gh-tab">Issues <span class="gh-tab-badge">12</span></div>
+            <div class="gh-tab">Pull requests <span class="gh-tab-badge">5</span></div>
+            <div class="gh-tab gh-tab-hide-sm">Actions</div>
+            <div class="gh-tab gh-tab-hide-sm gh-projects">Projects</div>
+            <div class="gh-tab gh-tab-hide-sm">Security</div>
+            <div class="gh-tab gh-tab-hide-sm">Insights</div>
+            <div class="gh-tab gh-tab-star">
+              ☆ Star <strong>1.2k</strong>
+              <div class="orange-target-wrap target-star">
+                <div class="otarget-box"></div>
+                <div class="otarget-label">TARGET: STAR BUTTON</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Orange curved SVG arrow from Code to Star -->
+          <svg class="hero-cursor-path" viewBox="0 0 320 55" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M 42 48 C 42 8, 278 8, 278 48" stroke="#ff6500" stroke-width="1.8" fill="none"/>
+            <path d="M 273 41 L 281 49 L 287 40" stroke="#ff6500" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+
+          <!-- Repo content columns -->
+          <div class="gh-content-cols">
+            <div class="gh-file-col">
+              <div class="gh-branch-row">
+                <span class="gh-branch-select">⑃ main ▾</span>
+                <div class="gh-branch-right">
+                  <span class="gh-mini-btn">Go to file</span>
+                  <span class="gh-mini-btn-primary">⬜ Code ▾</span>
+                </div>
+              </div>
+              <div class="gh-file-table">
+                <div class="gh-file-row">
+                  <span class="fi-folder">📁</span>
+                  <span class="fi-name">.github</span>
+                  <span class="fi-commit">d: improve workflows</span>
+                  <span class="fi-age">2d ago</span>
+                </div>
+                <div class="gh-file-row fi-highlighted">
+                  <span class="fi-folder">📁</span>
+                  <span class="fi-name">apps/desktop</span>
+                  <span class="fi-commit">feat: add command palette</span>
+                  <span class="fi-age">3h ago</span>
+                </div>
+                <div class="gh-file-row">
+                  <span class="fi-folder">📁</span>
+                  <span class="fi-name">packages/core</span>
+                  <span class="fi-commit">fix: memory leak in watcher</span>
+                  <span class="fi-age">yesterday</span>
+                </div>
+                <div class="gh-file-row">
+                  <span class="fi-folder">📁</span>
+                  <span class="fi-name">packages/vision</span>
+                  <span class="fi-commit">feat: region detection v2</span>
+                  <span class="fi-age">2d ago</span>
+                </div>
+                <div class="gh-file-row">
+                  <span class="fi-doc">📄</span>
+                  <span class="fi-name">README.md</span>
+                  <span class="fi-commit">docs: update quickstart</span>
+                  <span class="fi-age">3d ago</span>
+                </div>
+                <div class="gh-file-row">
+                  <span class="fi-doc">📄</span>
+                  <span class="fi-name">package.json</span>
+                  <span class="fi-commit">chore: bump to 0.3.1</span>
+                  <span class="fi-age">3d ago</span>
+                </div>
+              </div>
+            </div>
+            <div class="gh-sidebar-col">
+              <div class="gh-about-title">About</div>
+              <p class="gh-about-text">Offline-first AI assistant for your desktop.</p>
+              <div class="gh-about-tags">
+                <span class="gh-tag">offline-first</span>
+                <span class="gh-tag">privacy</span>
+                <span class="gh-tag">automation</span>
+                <span class="gh-tag">productivity</span>
+              </div>
+              <div class="gh-about-stats">
+                <div class="gh-stat-row">📄 Readme</div>
+                <div class="gh-stat-row">⚖ MIT license</div>
+                <div class="gh-stat-row">✩ 1.2k stars</div>
+                <div class="gh-stat-row">👁 23 watching</div>
+                <div class="gh-stat-row">⑂ 156 forks</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom command panel -->
+        <div class="cmd-panel">
+          <div class="cmd-tab-row">
+            <button class="cmd-tab cmd-tab-active" data-cmd="ask">Ask</button>
+            <button class="cmd-tab" data-cmd="navigate">Navigate</button>
+            <button class="cmd-tab" data-cmd="automate">Automate</button>
+          </div>
+          <div class="cmd-input-row">
+            <input class="cmd-input" type="text" value="Star this repository" readonly aria-label="Command input" />
+            <button class="cmd-send-btn" aria-label="Send command">▶</button>
+          </div>
+          <div class="cmd-footer-row">
+            <span class="cmd-model">Model: Local + Vision</span>
+            <span class="cmd-local-badge"><span class="local-lock-icon sm"></span> 100% local</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Proof cards -->
+  <div class="hero-proof-row">
+    <div class="proof-card reveal">
+      <div class="proof-icon proof-icon-scan" aria-hidden="true"></div>
+      <div>
+        <h3 class="proof-title">Understands any app</h3>
+        <p class="proof-sub">Blinky sees your screen like you do—no integrations or plugins required.</p>
+      </div>
+    </div>
+    <div class="proof-card reveal reveal-delay-1">
+      <div class="proof-icon proof-icon-laptop" aria-hidden="true"></div>
+      <div>
+        <h3 class="proof-title">Runs on your machine</h3>
+        <p class="proof-sub">All processing happens locally. Your data never leaves your computer.</p>
+      </div>
+    </div>
+    <div class="proof-card reveal reveal-delay-2">
+      <div class="proof-icon proof-icon-shield" aria-hidden="true"></div>
+      <div>
+        <h3 class="proof-title">Privacy by default</h3>
+        <p class="proof-sub">No cloud. No telemetry. Just you and your machine.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     HOW IT WORKS
+═══════════════════════════════════════════════════════════ -->
+<section id="how-it-works" class="section" aria-labelledby="hiw-heading">
+  <div class="container">
+    <div class="section-intro tc">
+      <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>How It Works</div>
+      <h2 id="hiw-heading" class="section-heading">From screen to action.</h2>
+      <p class="section-sub tc">
+        Blinky observes your screen, understands what's there,<br>
+        then acts—locally, securely, and instantly.
+      </p>
+    </div>
+
+    <div class="hiw-steps">
+      <div class="hiw-connector-line" aria-hidden="true"></div>
+
+      <!-- Step 1: Observe -->
+      <article class="hiw-card reveal">
+        <div class="hiw-card-top">
+          <div class="step-badge">1</div>
+          <div>
+            <h3 class="hiw-card-title">Observe</h3>
+            <p class="hiw-card-sub">Blinky watches your screen and detects interactive elements in real time.</p>
+          </div>
+        </div>
+        <div class="hiw-illustration" aria-hidden="true">
+          <div class="mini-browser">
+            <div class="mini-chrome">
+              <span class="tl tl-red"></span><span class="tl tl-yellow"></span><span class="tl tl-gray"></span>
+              <span class="mini-tab-title">blinky/desktop ×</span>
+              <span class="mini-tab-plus">+</span>
+            </div>
+            <div class="mini-addr-bar">
+              <span class="mini-addr-text">github.com/blinky/desktop</span>
+            </div>
+            <div class="mini-gh-tabs">
+              <span class="mgt mgt-target">⬜ Code</span>
+              <span class="mgt">Issues 12</span>
+              <span class="mgt">Pull requests 5</span>
+              <span class="mgt mgt-hide">Actions</span>
+              <span class="mgt mgt-target mgt-star">☆ Star 1.2k</span>
+            </div>
+            <div class="mini-branch-bar">
+              <span class="mini-branch">⑃ main ▾</span>
+              <span class="mini-code-btn">⬜ Code ▾</span>
+            </div>
+            <div class="mini-file-list">
+              <div class="mfl-row"><span class="mfl-icon">📁</span><span class="mfl-name">.github</span><span class="mfl-age">2d ago</span></div>
+              <div class="mfl-row mfl-highlight"><span class="mfl-icon">📁</span><span class="mfl-name">apps/desktop</span><span class="mfl-age">3h ago</span></div>
+              <div class="mfl-row"><span class="mfl-icon">📁</span><span class="mfl-name">packages/core</span><span class="mfl-age">yesterday</span></div>
+              <div class="mfl-row mfl-highlight"><span class="mfl-icon">📁</span><span class="mfl-name">packages/vision</span><span class="mfl-age">2d ago</span></div>
+              <div class="mfl-row"><span class="mfl-icon">📄</span><span class="mfl-name">README.md</span><span class="mfl-age">3d ago</span></div>
+              <div class="mfl-row"><span class="mfl-icon">📄</span><span class="mfl-name">package.json</span><span class="mfl-age">3d ago</span></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Step 2: Understand -->
+      <article class="hiw-card reveal reveal-delay-1">
+        <div class="hiw-card-top">
+          <div class="step-badge">2</div>
+          <div>
+            <h3 class="hiw-card-title">Understand</h3>
+            <p class="hiw-card-sub">Blinky turns the screen into a compact, interactive semantic map.</p>
+          </div>
+        </div>
+        <div class="hiw-illustration" aria-hidden="true">
+          <div class="semantic-map-panel">
+            <div class="smp-header">
+              <span class="smp-title">Blinky Map</span>
+              <div class="smp-live"><span class="smp-live-dot"></span>Live</div>
+            </div>
+            <div class="smp-tree">
+              <div class="smt-row"><span class="smt-icon">⊙</span><span class="smt-label">Repository: blinky/desktop</span><span class="smt-tag tag-ctx">context</span></div>
+              <div class="smt-row smt-i1"><span class="smt-icon">→</span><span class="smt-label">Nav → Code</span><span class="smt-tag tag-tab">tab</span></div>
+              <div class="smt-row smt-i1"><span class="smt-icon">→</span><span class="smt-label">Branch → main</span><span class="smt-tag tag-sel">select</span></div>
+              <div class="smt-row smt-i1"><span class="smt-icon">→</span><span class="smt-label">Button → Code (dropdown)</span><span class="smt-tag tag-btn">button</span></div>
+              <div class="smt-row smt-i1"><span class="smt-icon">→</span><span class="smt-label">File → apps/desktop</span><span class="smt-tag tag-lnk">link</span></div>
+              <div class="smt-row smt-i1"><span class="smt-icon">→</span><span class="smt-label">Star 1.2k</span><span class="smt-tag tag-btn">button</span></div>
+              <div class="smt-row smt-i1"><span class="smt-icon">→</span><span class="smt-label">Search</span><span class="smt-tag tag-inp">input</span></div>
+            </div>
+            <div class="smp-ask-label">+ Ask Blinky</div>
+            <div class="smp-cmd">
+              <input class="smp-input" type="text" value="Star this repository" readonly />
+              <button class="smp-send">▶</button>
+            </div>
+            <div class="smp-footer">
+              <span>Model: Local + Vision</span>
+              <span class="smp-local">🔒 100% Local</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Step 3: Act -->
+      <article class="hiw-card reveal reveal-delay-2">
+        <div class="hiw-card-top">
+          <div class="step-badge">3</div>
+          <div>
+            <h3 class="hiw-card-title">Act</h3>
+            <p class="hiw-card-sub">Blinky executes the right actions to complete your request.</p>
+          </div>
+        </div>
+        <div class="hiw-illustration" aria-hidden="true">
+          <div class="mini-browser" style="position:relative;">
+            <div class="mini-chrome">
+              <span class="tl tl-red"></span><span class="tl tl-yellow"></span><span class="tl tl-gray"></span>
+              <span class="mini-tab-title">blinky/desktop ×</span>
+              <span class="mini-tab-plus">+</span>
+            </div>
+            <div class="mini-addr-bar">
+              <span class="mini-addr-text">github.com/blinky/desktop</span>
+            </div>
+            <div class="mini-gh-tabs">
+              <span class="mgt">⬜ Code</span>
+              <span class="mgt">Issues 12</span>
+              <span class="mgt">Pull requests 5</span>
+              <span class="mgt mgt-hide">Actions</span>
+              <span class="mgt mgt-target mgt-star mgt-acting">☆ Star 1.2k</span>
+            </div>
+            <div class="mini-branch-bar">
+              <span class="mini-branch">⑃ main ▾</span>
+              <span class="mini-code-btn">⬜ Code ▾</span>
+            </div>
+            <div class="mini-file-list">
+              <div class="mfl-row"><span class="mfl-icon">📁</span><span class="mfl-name">.github</span><span class="mfl-age">2d ago</span></div>
+              <div class="mfl-row"><span class="mfl-icon">📁</span><span class="mfl-name">apps/desktop</span><span class="mfl-age">3h ago</span></div>
+              <div class="mfl-row"><span class="mfl-icon">📁</span><span class="mfl-name">packages/core</span><span class="mfl-age">yesterday</span></div>
+              <div class="mfl-row"><span class="mfl-icon">📄</span><span class="mfl-name">README.md</span><span class="mfl-age">3d ago</span></div>
+              <div class="mfl-row"><span class="mfl-icon">📄</span><span class="mfl-name">package.json</span><span class="mfl-age">3d ago</span></div>
+            </div>
+            <!-- Curved cursor path SVG -->
+            <svg class="act-cursor-svg" viewBox="0 0 240 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M 50 80 C 80 20, 180 10, 210 28" stroke="#ff6500" stroke-width="1.6" fill="none" stroke-dasharray="5 3"/>
+              <path d="M 207 22 L 215 30 L 207 36" stroke="#ff6500" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- Assurance bar -->
+    <div class="hiw-assurance reveal">
+      <div class="assurance-item">
+        <div class="assurance-icon assurance-lock" aria-hidden="true">
+          <div class="lock-shackle"></div>
+          <div class="lock-body"></div>
+        </div>
+        <div>
+          <div class="assurance-title">100% offline processing</div>
+          <div class="assurance-sub">Everything runs locally.</div>
+        </div>
+      </div>
+      <div class="assurance-div" aria-hidden="true"></div>
+      <div class="assurance-item">
+        <div class="assurance-icon assurance-shield" aria-hidden="true"></div>
+        <div>
+          <div class="assurance-title">Your screen never leaves your machine.</div>
+          <div class="assurance-sub">No cloud. No uploads. Total privacy.</div>
+        </div>
+      </div>
+      <div class="assurance-div" aria-hidden="true"></div>
+      <div class="assurance-item">
+        <div class="assurance-icon assurance-grid" aria-hidden="true">
+          <div class="agrid-dot"></div><div class="agrid-dot"></div>
+          <div class="agrid-dot"></div><div class="agrid-dot"></div>
+        </div>
+        <div>
+          <div class="assurance-title">Works with any app</div>
+          <div class="assurance-sub">If you can see it, Blinky can control it.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     CAPABILITIES
+═══════════════════════════════════════════════════════════ -->
+<section id="capabilities" class="section section-dark" aria-labelledby="cap-heading">
+  <div class="container">
+    <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Capabilities</div>
+    <h2 id="cap-heading" class="section-heading">One interface for every app.</h2>
+    <p class="section-sub">
+      Blinky sees your screen, understands what's there,<br>
+      and gets things done—anywhere, locally.
+    </p>
+
+    <div class="cap-bento">
+
+      <!-- ── Card A: Live screen map ── -->
+      <article class="cap-card cap-a reveal">
+        <div class="cap-card-header">
+          <div class="cap-icon ci-mail" aria-hidden="true"></div>
+          <h3 class="cap-title">Live screen map</h3>
+        </div>
+        <div class="cap-illus" aria-hidden="true">
+          <!-- Mini mail app -->
+          <div class="mail-demo">
+            <div class="mini-browser mail-browser">
+              <div class="mini-chrome">
+                <span class="tl tl-red"></span><span class="tl tl-yellow"></span><span class="tl tl-gray"></span>
+                <span class="mini-addr-text" style="margin-left:8px;">app.mail.com/inbox</span>
+                <span style="margin-left:auto; font-size:9px; color:var(--text-dim);">×</span>
+              </div>
+              <div class="mail-layout">
+                <div class="mail-sidebar">
+                  <div class="mail-compose">✏ Compose</div>
+                  <div class="mail-nav-item mail-nav-active">📥 Inbox <span class="mail-count">12</span></div>
+                  <div class="mail-nav-item">⭐ Starred</div>
+                  <div class="mail-nav-item">📤 Sent</div>
+                  <div class="mail-nav-item">📋 Drafts <span class="mail-count">3</span></div>
+                  <div class="mail-nav-item">🗄 Archive</div>
+                  <div class="mail-nav-item">🗑 Trash</div>
+                </div>
+                <div class="mail-inbox">
+                  <div class="mail-toolbar-row">
+                    <span class="mail-search-box">🔍 Search mail</span>
+                    <div class="mail-filter-chips">
+                      <span class="mfc mfc-active">All ▾</span>
+                      <span class="mfc">Unread</span>
+                      <span class="mfc">Has attachment</span>
+                      <span class="mfc">From me</span>
+                    </div>
+                  </div>
+                  <div class="mail-row mail-unread mail-targeted">
+                    <span class="mail-chk mail-chk-checked"></span>
+                    <span class="mail-from mail-bold">Acme Billing</span>
+                    <span class="mail-subj">Your invoice for May is ready</span>
+                    <span class="mail-time">9:48 AM</span>
+                    <span class="mail-unread-dot"></span>
+                  </div>
+                  <div class="mail-row">
+                    <span class="mail-chk"></span>
+                    <span class="mail-from">Sarah Chen</span>
+                    <span class="mail-subj">Project update</span>
+                    <span class="mail-time">9:15 AM</span>
+                  </div>
+                  <div class="mail-row">
+                    <span class="mail-chk"></span>
+                    <span class="mail-from">Alex Rivera</span>
+                    <span class="mail-subj">Design feedback</span>
+                    <span class="mail-time">Yesterday</span>
+                  </div>
+                  <div class="mail-row">
+                    <span class="mail-chk"></span>
+                    <span class="mail-from">Cloud Pro</span>
+                    <span class="mail-subj">Your monthly statement</span>
+                    <span class="mail-time">Yesterday</span>
+                  </div>
+                  <div class="mail-row">
+                    <span class="mail-chk"></span>
+                    <span class="mail-from">Team Standup</span>
+                    <span class="mail-subj">Notes from today</span>
+                    <span class="mail-time">Yesterday</span>
+                  </div>
+                  <div class="mail-row mail-unread mail-targeted">
+                    <span class="mail-chk mail-chk-checked"></span>
+                    <span class="mail-from mail-bold">☑ Acme Billing</span>
+                    <span class="mail-subj">Payment received</span>
+                    <span class="mail-time">May 20</span>
+                    <span class="mail-unread-dot"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Screen map tree -->
+            <div class="smt-panel">
+              <div class="smt-panel-hdr">✓ Screen Map</div>
+              <div class="smt-panel-tree">
+                <div class="stree-row stree-root">▾ Window ‹Mail›</div>
+                <div class="stree-row stree-l1">▾ Header</div>
+                <div class="stree-row stree-l2">□ Chip All</div>
+                <div class="stree-row stree-l2 stree-active">□ Chip: Unread</div>
+                <div class="stree-row stree-l2">□ Chip: Has attachment</div>
+                <div class="stree-row stree-l2">□ Chip: From me</div>
+                <div class="stree-row stree-l1">▾ List</div>
+                <div class="stree-row stree-l2 stree-active">▾ Row [1]</div>
+                <div class="stree-row stree-l3">□ Checkbox</div>
+                <div class="stree-row stree-l3">□ Sender</div>
+                <div class="stree-row stree-l3">□ Subject</div>
+                <div class="stree-row stree-l3">□ Time</div>
+                <div class="stree-row stree-l2">□ Row [2]</div>
+                <div class="stree-row stree-dim">···</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- ── Card B: Ask in plain English ── -->
+      <article class="cap-card cap-b reveal reveal-delay-1">
+        <div class="cap-card-header">
+          <div class="cap-icon ci-chat" aria-hidden="true"></div>
+          <h3 class="cap-title">Ask in plain English</h3>
+        </div>
+        <div class="cap-illus" aria-hidden="true">
+          <div class="ask-demo-panel">
+            <div class="ask-blinky-hdr">
+              <span class="ask-blinky-dot"></span> Blinky
+            </div>
+            <div class="ask-cmd-row">
+              <input class="ask-input" type="text" value="Find my invoice from May and draft a reply" readonly />
+              <button class="ask-send-btn">▶</button>
+            </div>
+            <div class="ask-meta-row">
+              <span>Model: Local + Vision</span>
+              <span class="ask-local-badge">🔒 100% Local</span>
+            </div>
+            <div class="ask-actions-section">
+              <div class="ask-section-title">Blinky will take these actions</div>
+              <div class="ask-action-list">
+                <div class="ask-action-row ask-done">
+                  <span class="ask-act-dot act-done-dot"></span>
+                  <span class="ask-act-verb">Open</span>
+                  <span class="ask-act-obj">app.mail.com</span>
+                  <span class="ask-status st-done">done</span>
+                </div>
+                <div class="ask-action-row ask-done">
+                  <span class="ask-act-dot act-done-dot"></span>
+                  <span class="ask-act-verb">Search</span>
+                  <span class="ask-act-obj">invoices from May</span>
+                  <span class="ask-status st-done">done</span>
+                </div>
+                <div class="ask-action-row ask-done">
+                  <span class="ask-act-dot act-done-dot"></span>
+                  <span class="ask-act-verb">Open</span>
+                  <span class="ask-act-obj">Invoice from Acme Billing</span>
+                  <span class="ask-status st-done">done</span>
+                </div>
+                <div class="ask-action-row ask-next">
+                  <span class="ask-act-dot act-next-dot"></span>
+                  <span class="ask-act-verb">Draft</span>
+                  <span class="ask-act-obj">a reply in the composer</span>
+                  <span class="ask-status st-next">up next</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- ── Card C: Navigate precisely ── -->
+      <article class="cap-card cap-c reveal">
+        <div class="cap-card-header">
+          <div class="cap-icon ci-cursor" aria-hidden="true"></div>
+          <h3 class="cap-title">Navigate precisely</h3>
+        </div>
+        <div class="cap-illus" aria-hidden="true">
+          <div class="nav-demo-wrap" style="position:relative;">
+            <div class="mini-browser">
+              <div class="mini-chrome">
+                <span class="tl tl-red"></span><span class="tl tl-yellow"></span><span class="tl tl-gray"></span>
+                <span class="mini-addr-text" style="margin-left:8px;">docs.google.com/document</span>
+              </div>
+              <div class="docs-menu-bar">
+                <span>File</span><span>Edit</span><span>View</span><span>Insert</span>
+                <span>Format</span><span>Tools</span><span>Extensions</span><span>Help</span>
+              </div>
+              <div class="docs-toolbar-bar">
+                <span class="dtb">←→</span><span class="dtb">🖨</span>
+                <span class="dtb">100% ▾</span><span class="dtb">Normal text ▾</span>
+                <span class="dtb">Inter ▾</span><span class="dtb">12</span>
+                <span class="dtb dtb-bold">B</span><span class="dtb dtb-italic">I</span>
+                <span class="dtb dtb-underline">U</span>
+                <div class="docs-share-btn docs-share-target" style="position:relative;">
+                  🔒 Share
+                  <div class="docs-share-zoom-label">🔒 Share</div>
+                </div>
+              </div>
+              <div class="docs-body-lines">
+                <div class="docs-line"></div>
+                <div class="docs-line short"></div>
+                <div class="docs-line"></div>
+                <div class="docs-line medium"></div>
+                <div class="docs-line short2"></div>
+              </div>
+            </div>
+            <!-- cursor path SVG -->
+            <svg class="nav-cursor-svg" viewBox="0 0 300 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M 60 95 C 100 40, 210 18, 258 32" stroke="#ff6500" stroke-width="1.6" fill="none" stroke-dasharray="5 3"/>
+              <path d="M 255 26 L 263 34 L 255 40" stroke="#ff6500" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+      </article>
+
+      <!-- ── Card D: Automate locally ── -->
+      <article class="cap-card cap-d reveal reveal-delay-1">
+        <div class="cap-card-header">
+          <div class="cap-icon ci-zap" aria-hidden="true"></div>
+          <h3 class="cap-title">Automate locally</h3>
+        </div>
+        <div class="cap-illus" aria-hidden="true">
+          <div class="auto-demo-panel">
+            <div class="auto-task-panel">
+              <div class="auto-panel-hdr">
+                Local task queue
+                <span class="auto-running-chip">● Running</span>
+              </div>
+              <div class="auto-task-rows">
+                <div class="auto-task-row">
+                  <div class="auto-task-info">
+                    <div class="auto-task-name">Monitor folder</div>
+                    <div class="auto-task-path">~/Documents/invoices</div>
+                  </div>
+                  <span class="auto-task-status ats-watching">▷ Watching</span>
+                  <span class="auto-task-more">···</span>
+                </div>
+                <div class="auto-task-row">
+                  <div class="auto-task-info">
+                    <div class="auto-task-name">Extract new invoices</div>
+                    <div class="auto-task-path">Save to ~/invoices</div>
+                  </div>
+                  <span class="auto-task-status ats-running">⟳ Running</span>
+                  <span class="auto-task-more">···</span>
+                </div>
+                <div class="auto-task-row">
+                  <div class="auto-task-info">
+                    <div class="auto-task-name">Draft reply</div>
+                    <div class="auto-task-path">Create and save drafts</div>
+                  </div>
+                  <span class="auto-task-status ats-queued">◎ Queued</span>
+                  <span class="auto-task-more">···</span>
+                </div>
+              </div>
+            </div>
+            <!-- Privacy lock illustration -->
+            <div class="auto-privacy-panel">
+              <div class="auto-lock-graphic" aria-hidden="true">
+                <div class="alg-shackle"></div>
+                <div class="alg-body">
+                  <div class="alg-keyhole"></div>
+                </div>
+              </div>
+              <div class="auto-privacy-text">Everything runs<br>on your machine.</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div><!-- /cap-bento -->
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PRIVATE BY DESIGN / DOWNLOADS
+═══════════════════════════════════════════════════════════ -->
+<section id="downloads" class="section" aria-labelledby="priv-heading">
+  <div class="container">
+    <div class="tc">
+      <div class="eyebrow eyebrow-center"><span class="eyebrow-dot" aria-hidden="true"></span>Private by Design</div>
+      <h2 id="priv-heading" class="section-heading">
+        Your computer.<br>Your context. Your control.
+      </h2>
+    </div>
+
+    <!-- Architecture diagram -->
+    <div class="arch-diagram reveal" aria-hidden="true" role="presentation">
+
+      <!-- Left panels -->
+      <div class="arch-col arch-left">
+        <div class="arch-panel">
+          <div class="arch-panel-hdr">
+            <div class="arch-panel-icon api-vs">VS</div>
+            <span class="arch-panel-name">Code editor</span>
+            <span class="arch-status-dot"></span>
+          </div>
+          <div class="arch-panel-body">
+            <div class="code-line"><span class="ck">def</span> <span class="cf">summarize</span>(invoice):</div>
+            <div class="code-line indent"><span class="ck">total</span> = sum(item.total <span class="ck">for</span> item <span class="ck">in</span> invoice.items)</div>
+            <div class="code-line indent"><span class="ck">return</span> f"Total: {'{total}'}"</div>
+            <div class="code-footer-row">invoice.py  25:1  Python</div>
+          </div>
+        </div>
+        <div class="arch-connector arch-conn-right"></div>
+
+        <div class="arch-panel">
+          <div class="arch-panel-hdr">
+            <div class="arch-panel-icon api-term">$_</div>
+            <span class="arch-panel-name">Terminal</span>
+            <span class="arch-status-dot"></span>
+          </div>
+          <div class="arch-panel-body">
+            <div class="code-line"><span class="cp">$</span> blinky summarize --file invoice.pdf</div>
+            <div class="code-line code-muted">Reading invoice.pdf</div>
+            <div class="code-line code-muted">Summary ready.</div>
+          </div>
+        </div>
+        <div class="arch-connector arch-conn-right"></div>
+
+        <div class="arch-panel">
+          <div class="arch-panel-hdr">
+            <div class="arch-panel-icon api-docs">📄</div>
+            <span class="arch-panel-name">Documents</span>
+            <span class="arch-status-dot"></span>
+          </div>
+          <div class="arch-doc-list">
+            <div class="arch-doc-row"><span class="doc-badge pdf">PDF</span><span class="doc-name">invoice.pdf</span><span class="doc-size">1.2 MB</span><span class="doc-arr">›</span></div>
+            <div class="arch-doc-row"><span class="doc-badge jpg">JPG</span><span class="doc-name">receipt.jpg</span><span class="doc-size">342 KB</span><span class="doc-arr">›</span></div>
+            <div class="arch-doc-row"><span class="doc-badge doc">DOCX</span><span class="doc-name">contract.docx</span><span class="doc-size">236 KB</span><span class="doc-arr">›</span></div>
+          </div>
+        </div>
+        <div class="arch-connector arch-conn-right"></div>
+      </div>
+
+      <!-- Center: Your machine -->
+      <div class="arch-center-col">
+        <div class="arch-machine-label">🔒 Your machine</div>
+        <div class="arch-machine-frame">
+          <div class="arch-blinky-core">
+            <div class="blinky-orb">
+              <div class="blinky-orb-ring"></div>
+              <div class="blinky-orb-inner-ring"></div>
+              <div class="blinky-orb-center"></div>
+            </div>
+            <div class="blinky-core-copy">
+              <div class="blinky-core-name">Blinky</div>
+              <div class="blinky-core-sub">Local AI assistant</div>
+              <div class="blinky-local-chip">
+                <span class="blc-dot"></span> 100% local
+              </div>
+            </div>
+          </div>
+          <div class="arch-machine-tagline-btn">Everything happens here.</div>
+        </div>
+        <!-- No-cloud icon -->
+        <div class="no-cloud-wrap" aria-label="No cloud connection" title="No cloud">
+          <div class="nc-cloud">
+            <div class="nc-cloud-body"></div>
+            <div class="nc-cloud-bump1"></div>
+            <div class="nc-cloud-bump2"></div>
+            <div class="nc-up-arrow"></div>
+          </div>
+          <div class="nc-slash"></div>
+        </div>
+      </div>
+
+      <!-- Right panels -->
+      <div class="arch-col arch-right">
+        <div class="arch-connector arch-conn-left"></div>
+        <div class="arch-panel">
+          <div class="arch-panel-hdr">
+            <div class="arch-panel-icon api-browser">⊙</div>
+            <span class="arch-panel-name">Browser</span>
+            <span class="arch-status-dot"></span>
+          </div>
+          <div class="arch-panel-body">
+            <div class="arch-browser-bar">https://example.com/invoices/may
+              <span style="float:right;">×</span>
+            </div>
+            <div class="arch-browser-lines">
+              <div class="ab-line"></div>
+              <div class="ab-line short"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="arch-connector arch-conn-left"></div>
+        <div class="arch-panel">
+          <div class="arch-panel-hdr">
+            <div class="arch-panel-icon api-email">✉</div>
+            <span class="arch-panel-name">Email</span>
+            <span class="arch-status-dot"></span>
+          </div>
+          <div class="arch-email-list-panel">
+            <div class="arch-email-row">
+              <span class="arch-email-unread-dot"></span>
+              <div>
+                <div class="arch-email-from">Invoice from Acme Billing</div>
+                <div class="arch-email-sub">May invoice attached</div>
+              </div>
+              <span class="arch-email-time">9:15 AM</span>
+            </div>
+            <div class="arch-email-row">
+              <div>
+                <div class="arch-email-from">Project update</div>
+                <div class="arch-email-sub">No timeline and deliverables</div>
+              </div>
+              <span class="arch-email-time">Yesterday</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="arch-connector arch-conn-left"></div>
+        <div class="arch-panel">
+          <div class="arch-panel-hdr">
+            <div class="arch-panel-icon api-notes">📝</div>
+            <span class="arch-panel-name">Notes</span>
+            <span class="arch-status-dot"></span>
+          </div>
+          <div class="arch-panel-body">
+            <div class="notes-line">Client prefers ACH payments.</div>
+            <div class="notes-line">PO number: 84219</div>
+          </div>
+        </div>
+        <div class="arch-connector arch-conn-left"></div>
+      </div>
+
+    </div><!-- /arch-diagram -->
+
+    <!-- Feature cards -->
+    <div class="priv-cards reveal">
+      <div class="priv-card">
+        <div class="priv-card-icon pic-wifi-off" aria-hidden="true">
+          <div class="wifi-arc wa1"></div>
+          <div class="wifi-arc wa2"></div>
+          <div class="wifi-arc wa3"></div>
+          <div class="wifi-dot-center"></div>
+          <div class="wifi-slash"></div>
+        </div>
+        <h3 class="priv-card-title">Offline-first</h3>
+        <p class="priv-card-sub">Works without internet. Always ready.</p>
+      </div>
+      <div class="priv-card">
+        <div class="priv-card-icon pic-shield" aria-hidden="true"></div>
+        <h3 class="priv-card-title">No telemetry</h3>
+        <p class="priv-card-sub">No tracking. No analytics. No data leaves your device.</p>
+      </div>
+      <div class="priv-card">
+        <div class="priv-card-icon pic-code" aria-hidden="true">
+          <div class="code-bracket left">&lt;</div>
+          <div class="code-bracket right">/&gt;</div>
+        </div>
+        <h3 class="priv-card-title">Open source</h3>
+        <p class="priv-card-sub">Transparent by default. You can inspect every line.</p>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="priv-cta-section tc reveal">
+      <div class="priv-cta-btns">
+        <a href="Blinky-setup.exe" class="btn btn-primary btn-lg" download>
+          <span class="btn-icon-dl" aria-hidden="true"></span>
+          Download Blinky
+        </a>
+        <a href="#quickstart" class="btn btn-outline btn-lg">Read the Docs</a>
+      </div>
+      <p class="priv-platform-txt">
+        <span class="win-logo" aria-hidden="true">⊞</span>
+        Windows 10/11 (64-bit) &nbsp;•&nbsp; macOS 12+ (Apple Silicon &amp; Intel) &nbsp;•&nbsp; Linux (x64)
+      </p>
+      <p class="priv-no-signup">No sign-up. No cloud. Just download and run.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     QUICKSTART
+═══════════════════════════════════════════════════════════ -->
+<section id="quickstart" class="section section-dark" aria-labelledby="qs-heading">
+  <div class="container">
+    <div class="qs-wrap">
+      <div class="qs-intro reveal">
+        <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Quickstart</div>
+        <h2 id="qs-heading" class="section-heading">Up in 60 seconds.</h2>
+        <p class="section-sub">Clone, install, and launch. Blinky starts watching immediately.</p>
+      </div>
+      <div class="terminal-win reveal reveal-delay-1">
+        <div class="terminal-chrome">
+          <span class="tl tl-red"></span>
+          <span class="tl tl-yellow"></span>
+          <span class="tl tl-gray"></span>
+          <span class="terminal-title">blinky — bash</span>
+        </div>
+        <div class="terminal-body" aria-label="Quickstart terminal commands">
+          <div class="t-line"><span class="t-prompt">$</span> git clone https://github.com/kingsahil/blinky &amp;&amp; cd blinky</div>
+          <div class="t-line"><span class="t-prompt">$</span> bun install</div>
+          <div class="t-line"><span class="t-prompt">$</span> bun run dev</div>
+          <div class="t-line t-output"><span class="t-dim">[system]</span> Local daemon listening on port 9001</div>
+          <div class="t-line t-output"><span class="t-dim">[model]</span> Llama 3 initialized via Ollama</div>
+          <div class="t-line t-ready"><span class="t-accent">[ready]</span> Blinky is now active and observing.</div>
+          <div class="t-caret-line">
+            <span class="t-prompt">$</span>
+            <span class="t-caret" aria-hidden="true"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="site-footer" role="contentinfo">
+  <div class="container footer-inner">
+    <a href="#" class="footer-brand" aria-label="Blinky home">
+      <span class="brand-dot" aria-hidden="true"></span> BLINKY
+    </a>
+    <nav class="footer-links" aria-label="Footer navigation">
+      <a href="#">Terms</a>
+      <a href="#">Privacy</a>
+      <a href="#">Documentation</a>
+      <a href="https://github.com/kingsahil/blinky" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <p class="footer-copy">© 2026 Blinky. All rights reserved. Built for performance and privacy.</p>
+  </div>
+</footer>
+
+<script src="script.js"></script>
 </body>
 </html>
